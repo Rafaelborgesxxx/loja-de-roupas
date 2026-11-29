@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RHINO | Oversize Collection P ao G5</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-input: #1e1e1e;
+            --text-light: #f5f5f5;
+            --text-muted: #999999;
+            --military-green: #4b5320;
+            --military-green-hover: #5c6628;
+            --border-color: #262626;
+            --success: #4ade80;
+            --danger: #f87171;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background: #000000;
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: block;
+            width: 140px;
+            height: 48px;
+            overflow: hidden;
+        }
+
+        .logo img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        nav a:hover, nav a.active {
+            color: #fff;
+        }
+
+        .hero-carousel {
+            position: relative;
+            background: #050505;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero-viewport {
+            max-width: 1600px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .hero-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .hero-slide {
+            display: block;
+            flex: 0 0 100%;
+            line-height: 0;
+        }
+
+        .hero-slide[aria-hidden="true"] {
+            pointer-events: none;
+        }
+
+        .hero-slide img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .hero-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.65);
+            color: #fff;
+            font-size: 2rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .hero-arrow:hover,
+        .hero-arrow:focus-visible {
+            background: var(--military-green);
+        }
+
+        .hero-arrow-prev {
+            left: 2%;
+        }
+
+        .hero-arrow-next {
+            right: 2%;
+        }
+
+        .hero-dots {
+            position: absolute;
+            bottom: 1rem;
+            left: 50%;
+            display: flex;
+            gap: 0.55rem;
+            transform: translateX(-50%);
+        }
+
+        .hero-dot {
+            width: 10px;
+            height: 10px;
+            padding: 0;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.65);
+            cursor: pointer;
+        }
+
+        .hero-dot[aria-pressed="true"] {
+            width: 26px;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 5%;
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 2.5rem;
+        }
+
+        @media (max-width: 850px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Vitrine de Produtos */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--military-green);
+            padding-left: 10px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .size-guide {
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .size-guide summary {
+            width: fit-content;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .size-guide img {
+            display: block;
+            width: 100%;
+            height: auto;
+            margin-top: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .shirt-preview {
+            height: 180px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            border: 1px solid #2a2a2a;
+        }
+
+        .shirt-preta { background: #111111; color: #ffffff; }
+        .shirt-offwhite { background: #eae6df; color: #111111; }
+        .shirt-verde { background: #4b5320; color: #ffffff; }
+
+        .product-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .product-price {
+            color: var(--success);
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .size-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .size-selector select {
+            width: 100%;
+            background: var(--bg-input);
+            color: #fff;
+            border: 1px solid #333;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .btn-add {
+            width: 100%;
+            background: var(--military-green);
+            color: #fff;
+            border: none;
+            padding: 0.7rem;
+            font-weight: 700;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover {
+            background: var(--military-green-hover);
+        }
+
+        /* Checkout & Cupom */
+        .checkout-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .cart-items {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            background: #1a1a1a;
+            padding: 0.6rem 0.8rem;
+            border-radius: 4px;
+        }
+
+        .btn-remove {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .cupom-box {
+            margin-bottom: 1.5rem;
+        }
+
+        .cupom-box label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .cupom-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .cupom-group input {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid #333;
+            color: #fff;
+            padding: 0.7rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .cupom-group button {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 0 1rem;
+            font-weight: 800;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .feedback {
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
+            min-height: 18px;
+        }
+
+        .totals {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .total-row.discount {
+            color: var(--success);
+        }
+
+        .total-row.final {
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.8rem;
+            margin-top: 0.4rem;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 900;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-checkout:hover {
+            background: #e5e5e5;
+        }
+
+        .sync-badge {
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .logo {
+                width: 110px;
+                height: 38px;
+            }
+
+            .hero-arrow {
+                width: 34px;
+                height: 34px;
+                font-size: 1.6rem;
+            }
+
+            .hero-dots {
+                bottom: 0.55rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-track {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="#colecao" class="logo" aria-label="RHINO - início">
+        <img src="assets/logo-rhino.jpg" alt="RHINO" width="1024" height="1024">
+    </a>
+    <nav>
+        <a href="#colecao" class="active">Coleção</a>
+        <a href="#checkout">Carrinho</a>
+        <a href="conta.html">Minha conta</a>
+    </nav>
+</header>
+
+<section class="hero-carousel" aria-label="Destaques RHINO">
+    <h1 class="visually-hidden">Coleção de camisetas oversize RHINO do P ao G5</h1>
+    <div class="hero-viewport">
+        <div class="hero-track">
+        <a class="hero-slide" href="#colecao" aria-label="Ver coleção RHINO" aria-hidden="false" tabindex="0">
+            <img src="assets/banner-colecao.jpg" alt="Coleção oversize RHINO: camisetas preta, off-white e verde militar, do P ao G5" width="1360" height="768" fetchpriority="high">
+        </a>
+        <a class="hero-slide" href="#colecao" aria-label="Ver camiseta verde militar" aria-hidden="true" tabindex="-1">
+            <img src="assets/banner-verde-militar.jpg" alt="Destaque da camiseta RHINO na cor verde militar" width="1360" height="768" loading="lazy">
+        </a>
+        <a class="hero-slide" href="#checkout" aria-label="Ver cupom RHINO10 no carrinho" aria-hidden="true" tabindex="-1">
+            <img src="assets/banner-cupom.jpg" alt="Use o cupom RHINO10 para ganhar 10% de desconto na primeira compra" width="1360" height="768" loading="lazy">
+        </a>
+        </div>
+    </div>
+    <button class="hero-arrow hero-arrow-prev" type="button" aria-label="Banner anterior">&#8249;</button>
+    <button class="hero-arrow hero-arrow-next" type="button" aria-label="Próximo banner">&#8250;</button>
+    <div class="hero-dots" role="group" aria-label="Selecionar banner">
+        <button class="hero-dot" type="button" aria-label="Mostrar coleção" aria-pressed="true"></button>
+        <button class="hero-dot" type="button" aria-label="Mostrar verde militar" aria-pressed="false"></button>
+        <button class="hero-dot" type="button" aria-label="Mostrar cupom RHINO10" aria-pressed="false"></button>
+    </div>
+</section>
+
+<main class="container" id="colecao">
+    <div>
+        <h2 class="section-title">Coleção Oversize</h2>
+        <div class="products-grid">
+            <!-- Produto 1 -->
+            <div class="product-card">
+                <div>
+                    <div class="shirt-preview shirt-preta">RHINO</div>
+                    <div class="product-title">Oversize Heavy Preta</div>
+                    <div class="product-price">R$ 129,90</div>
+                </div>
+                <div>
+                    <div class="size-selector">
+                        <select id="size-preta">
+                            <option value="P">Tamanho: P</option>
+                            <option value="M">Tamanho: M</option>
+                            <option value="G">Tamanho: G</option>
+                            <option value="GG">Tamanho: GG</option>
+                            <option value="G1">Tamanho: G1</option>
+                            <option value="G2">Tamanho: G2</option>
+                            <option value="G3" selected>Tamanho: G3</option>
+                            <option value="G4">Tamanho: G4</option>
+                            <option value="G5">Tamanho: G5</option>
+                        </select>
+                    </div>
+                    <button class="btn-add" onclick="adicionarCarrinho('Oversize Heavy Preta', 'PR', 'size-preta', 129.90)">Adicionar</button>
+                </div>
+            </div>
+
+            <!-- Produto 2 -->
+            <div class="product-card">
+                <div>
+                    <div class="shirt-preview shirt-offwhite">RHINO</div>
+                    <div class="product-title">Oversize Heavy Off-White</div>
+                    <div class="product-price">R$ 129,90</div>
+                </div>
+                <div>
+                    <div class="size-selector">
+                        <select id="size-off">
+                            <option value="P">Tamanho: P</option>
+                            <option value="M">Tamanho: M</option>
+                            <option value="G">Tamanho: G</option>
+                            <option value="GG">Tamanho: GG</option>
+                            <option value="G1">Tamanho: G1</option>
+                            <option value="G2">Tamanho: G2</option>
+                            <option value="G3">Tamanho: G3</option>
+                            <option value="G4" selected>Tamanho: G4</option>
+                            <option value="G5">Tamanho: G5</option>
+                        </select>
+                    </div>
+                    <button class="btn-add" onclick="adicionarCarrinho('Oversize Heavy Off-White', 'OW', 'size-off', 129.90)">Adicionar</button>
+                </div>
+            </div>
+
+            <!-- Produto 3 -->
+            <div class="product-card">
+                <div>
+                    <div class="shirt-preview shirt-verde">RHINO</div>
+                    <div class="product-title">Oversize Heavy Verde Militar</div>
+                    <div class="product-price">R$ 139,90</div>
+                </div>
+                <div>
+                    <div class="size-selector">
+                        <select id="size-verde">
+                            <option value="P">Tamanho: P</option>
+                            <option value="M">Tamanho: M</option>
+                            <option value="G">Tamanho: G</option>
+                            <option value="GG">Tamanho: GG</option>
+                            <option value="G1">Tamanho: G1</option>
+                            <option value="G2">Tamanho: G2</option>
+                            <option value="G3">Tamanho: G3</option>
+                            <option value="G4">Tamanho: G4</option>
+                            <option value="G5" selected>Tamanho: G5</option>
+                        </select>
+                    </div>
+                    <button class="btn-add" onclick="adicionarCarrinho('Oversize Heavy Verde Militar', 'VM', 'size-verde', 139.90)">Adicionar</button>
+                </div>
+            </div>
+        </div>
+        <details class="size-guide">
+            <summary>Consultar tabela de medidas</summary>
+            <img src="assets/tabela-medidas.jpg" alt="Tabela de medidas aproximadas em centímetros dos tamanhos P ao G5" width="1360" height="768" loading="lazy">
+        </details>
+    </div>
+
+    <!-- Painel de Resumo / Checkout -->
+    <aside class="checkout-panel" id="checkout">
+        <h2 class="section-title">Resumo do Pedido</h2>
+        
+        <div class="cart-items" id="cart-items">
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Seu carrinho está vazio.</p>
+        </div>
+
+        <div class="cupom-box">
+            <label for="cupom-input">CUPOM DE DESCONTO (Teste: RHINO10)</label>
+            <div class="cupom-group">
+                <input type="text" id="cupom-input" placeholder="DIGITE O CUPOM">
+                <button type="button" onclick="aplicarCupom()">APLICAR</button>
+            </div>
+            <div class="feedback" id="cupom-feedback"></div>
+        </div>
+
+        <div class="totals">
+            <div class="total-row">
+                <span>Subtotal</span>
+                <span id="subtotal-val">R$ 0,00</span>
+            </div>
+            <div class="total-row discount" id="discount-row" style="display: none;">
+                <span>Desconto (<span id="cupom-tag"></span>)</span>
+                <span id="discount-val">- R$ 0,00</span>
+            </div>
+            <div class="total-row final">
+                <span>Total</span>
+                <span id="total-val">R$ 0,00</span>
+            </div>
+        </div>
+
+        <button class="btn-checkout" onclick="finalizarPedido()">Finalizar Compra</button>
+        <div class="sync-badge">Estoque integrado em tempo real • Site, Mercado Livre e Shopee</div>
+    </aside>
+</main>
+
+<script>
+    let carrinho = [];
+    let cupomAtivo = null;
+    const heroCarousel = document.querySelector('.hero-carousel');
+    const heroTrack = document.querySelector('.hero-track');
+    const banners = Array.from(document.querySelectorAll('.hero-slide'));
+    const indicadoresBanner = Array.from(document.querySelectorAll('.hero-dot'));
+    let bannerAtual = 0;
+    let inicioToque = 0;
+
+    function mostrarBanner(indice) {
+        bannerAtual = (indice + banners.length) % banners.length;
+        heroTrack.style.transform = `translateX(-${bannerAtual * 100}%)`;
+        banners.forEach((banner, i) => {
+            const ativo = i === bannerAtual;
+            banner.setAttribute('aria-hidden', String(!ativo));
+            banner.tabIndex = ativo ? 0 : -1;
+            indicadoresBanner[i].setAttribute('aria-pressed', String(i === bannerAtual));
+        });
+    }
+
+    document.querySelector('.hero-arrow-prev').addEventListener('click', () => mostrarBanner(bannerAtual - 1));
+    document.querySelector('.hero-arrow-next').addEventListener('click', () => mostrarBanner(bannerAtual + 1));
+    indicadoresBanner.forEach((indicador, i) => indicador.addEventListener('click', () => mostrarBanner(i)));
+    heroCarousel.addEventListener('touchstart', (evento) => {
+        inicioToque = evento.changedTouches[0].screenX;
+    }, { passive: true });
+    heroCarousel.addEventListener('touchend', (evento) => {
+        const distancia = inicioToque - evento.changedTouches[0].screenX;
+        if (Math.abs(distancia) > 45) {
+            mostrarBanner(bannerAtual + (distancia > 0 ? 1 : -1));
+        }
+    }, { passive: true });
+    mostrarBanner(0);
+
+    const formatBRL = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function adicionarCarrinho(nome, siglaCor, selectId, preco) {
+        const tamanho = document.getElementById(selectId).value;
+        const sku = `RHINO-OVS-${siglaCor}-${tamanho}`;
+        carrinho.push({ nome, tamanho, sku, preco });
+        atualizarTela();
+    }
+
+    function removerItem(index) {
+        carrinho.splice(index, 1);
+        atualizarTela();
+    }
+
+    async function aplicarCupom() {
+        const codigo = document.getElementById('cupom-input').value.trim().toUpperCase();
+        const feedback = document.getElementById('cupom-feedback');
+        const subtotal = carrinho.reduce((acc, item) => acc + item.preco, 0);
+
+        if (!codigo) return;
+        if (subtotal <= 0) {
+            feedback.style.color = 'var(--danger)';
+            feedback.textContent = 'Adicione uma peça ao carrinho primeiro.';
+            return;
+        }
+
+        try {
+            const res = await fetch('api.php?acao=validar_cupom', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codigo, subtotal })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.erro || 'Falha ao validar cupom.');
+            }
+            if (data.valido) {
+                cupomAtivo = { codigo: data.codigo, desconto: data.desconto };
+                feedback.style.color = 'var(--success)';
+                feedback.textContent = data.mensagem;
+            } else {
+                cupomAtivo = null;
+                feedback.style.color = 'var(--danger)';
+                feedback.textContent = data.mensagem;
+            }
+        } catch (e) {
+            cupomAtivo = null;
+            feedback.style.color = 'var(--danger)';
+            feedback.textContent = 'Não foi possível validar o cupom. Verifique a conexão e tente novamente.';
+        }
+        atualizarTela();
+    }
+
+    function atualizarTela() {
+        const list = document.getElementById('cart-items');
+        if (carrinho.length === 0) {
+            list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">Seu carrinho está vazio.</p>';
+        } else {
+            list.innerHTML = carrinho.map((item, idx) => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.nome}</strong><br>
+                        <small style="color: #888;">Tam: ${item.tamanho} | SKU: ${item.sku}</small>
+                    </div>
+                    <div>
+                        <span>${formatBRL(item.preco)}</span>
+                        <button class="btn-remove" onclick="removerItem(${idx})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        const subtotal = carrinho.reduce((acc, item) => acc + item.preco, 0);
+        let desconto = 0;
+
+        if (cupomAtivo && subtotal > 0) {
+            desconto = Math.min(subtotal, cupomAtivo.desconto);
+            document.getElementById('discount-row').style.display = 'flex';
+            document.getElementById('cupom-tag').textContent = cupomAtivo.codigo;
+            document.getElementById('discount-val').textContent = `- ${formatBRL(desconto)}`;
+        } else {
+            document.getElementById('discount-row').style.display = 'none';
+        }
+
+        document.getElementById('subtotal-val').textContent = formatBRL(subtotal);
+        document.getElementById('total-val').textContent = formatBRL(subtotal - desconto);
+    }
+
+    async function finalizarPedido() {
+        if (carrinho.length === 0) {
+            alert('Adicione pelo menos uma camiseta ao carrinho.');
+            return;
+        }
+        alert('O checkout ainda não está integrado. Esta versão não cria pedidos nem inicia pagamentos.');
+    }
+</script>
+</body>
+</html>

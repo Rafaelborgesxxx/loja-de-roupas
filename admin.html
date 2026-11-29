@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campanhas | RHINO</title>
+  <style>
+    :root { color-scheme: dark; font-family: Arial, sans-serif; --green:#4b5320; }
+    body { margin:0; background:#0a0a0a; color:#fff; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:1rem 5%; border-bottom:1px solid #262626; }
+    header img { width:120px; }
+    header a { color:#ddd; text-decoration:none; }
+    main { max-width:900px; margin:3rem auto; padding:0 1.25rem; }
+    form, .campanhas { background:#141414; border:1px solid #262626; border-radius:8px; padding:1.25rem; }
+    form { display:grid; gap:.75rem; }
+    input, textarea, select { box-sizing:border-box; width:100%; padding:.75rem; border:1px solid #333; border-radius:4px; background:#1e1e1e; color:#fff; }
+    textarea { min-height:130px; resize:vertical; }
+    button { border:0; border-radius:4px; padding:.8rem; background:var(--green); color:#fff; font-weight:800; cursor:pointer; }
+    .campanhas { margin-top:1.25rem; }
+    .campanha { border-top:1px solid #262626; padding:.85rem 0; }
+    .feedback { min-height:1.2rem; color:#4ade80; }
+    .oculto { display:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" aria-label="Voltar para a loja"><img src="assets/logo-rhino.jpg" alt="RHINO"></a>
+    <a href="conta.html">Minha conta</a>
+  </header>
+  <main>
+    <h1>Painel de promoções</h1>
+    <form id="login-admin" class="campanhas">
+      <h2>Entrar como administrador</h2>
+      <input name="usuario" placeholder="Usuário administrativo" required>
+      <input name="senha" type="password" placeholder="Senha administrativa" required>
+      <button>Entrar</button>
+    </form>
+    <div id="painel-conteudo" class="oculto">
+    <p>Os provedores de e-mail e WhatsApp ainda não estão conectados. Esta área cria apenas rascunhos; nenhuma mensagem será enviada.</p>
+    <form id="campanha">
+      <input name="titulo" maxlength="120" placeholder="Título da campanha" required>
+      <textarea name="mensagem" maxlength="2000" placeholder="Mensagem da promoção" required></textarea>
+      <select name="canal" required>
+        <option value="EMAIL">E-mail</option>
+        <option value="WHATSAPP">WhatsApp</option>
+        <option value="AMBOS">E-mail e WhatsApp</option>
+      </select>
+      <button>Salvar rascunho</button>
+    </form>
+    <p class="feedback" id="feedback"></p>
+    <section class="campanhas">
+      <h2>Campanhas</h2>
+      <div id="lista">Carregando...</div>
+    </section>
+    </div>
+  </main>
+  <script>
+    let csrf = '';
+    const feedback = document.getElementById('feedback');
+
+    async function api(acao, dados = null) {
+      const response = await fetch(`api.php?acao=${acao}`, {
+        method: dados ? 'POST' : 'GET',
+        headers: dados ? {'Content-Type':'application/json','X-CSRF-Token':csrf} : {},
+        body: dados ? JSON.stringify(dados) : null
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.erro || 'Não foi possível concluir a operação.');
+      return data;
+    }
+
+    async function carregar() {
+      try {
+        const estado = await api('conta_estado');
+        if (!estado.usuario || estado.usuario.papel !== 'ADMIN') {
+          document.getElementById('login-admin').classList.remove('oculto');
+          document.getElementById('painel-conteudo').classList.add('oculto');
+          return;
+        }
+        csrf = estado.csrf_token;
+        document.getElementById('login-admin').classList.add('oculto');
+        document.getElementById('painel-conteudo').classList.remove('oculto');
+        const dados = await api('admin_campanhas');
+        document.getElementById('lista').innerHTML = dados.campanhas.length
+          ? dados.campanhas.map(c => `<article class="campanha"><strong>${escapeHtml(c.titulo)}</strong> · ${c.canal} · ${c.status}<br><small>Destinatários autorizados: e-mail ${c.destinatarios_email}, WhatsApp ${c.destinatarios_whatsapp}</small></article>`).join('')
+          : '<p>Nenhuma campanha criada.</p>';
+      } catch (error) {
+        feedback.textContent = error.message;
+      }
+    }
+
+    document.getElementById('login-admin').addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        const estado = await api('conta_estado');
+        csrf = estado.csrf_token;
+        const form = new FormData(event.currentTarget);
+        const data = await api('admin_login', Object.fromEntries(form));
+        csrf = data.csrf_token;
+        feedback.textContent = data.mensagem;
+        await carregar();
+      } catch (error) { feedback.textContent = error.message; }
+    });
+
+    function escapeHtml(valor) {
+      const div = document.createElement('div');
+      div.textContent = valor;
+      return div.innerHTML;
+    }
+
+    document.getElementById('campanha').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      try {
+        const data = await api('admin_criar_campanha', Object.fromEntries(form));
+        feedback.textContent = data.mensagem;
+        event.currentTarget.reset();
+        await carregar();
+      } catch (error) { feedback.textContent = error.message; }
+    });
+
+    carregar();
+  </script>
+</body>
+</html>

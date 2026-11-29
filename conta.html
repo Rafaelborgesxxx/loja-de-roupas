@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha conta | RHINO</title>
+  <style>
+    :root { color-scheme: dark; font-family: Arial, sans-serif; --green:#4b5320; }
+    body { margin:0; background:#0a0a0a; color:#fff; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:1rem 5%; border-bottom:1px solid #262626; }
+    header img { width:120px; }
+    header a { color:#ddd; text-decoration:none; }
+    main { max-width:720px; margin:3rem auto; padding:0 1.25rem; }
+    .painel { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+    form { display:grid; gap:.75rem; background:#141414; border:1px solid #262626; border-radius:8px; padding:1.25rem; }
+    input { width:100%; box-sizing:border-box; padding:.75rem; border:1px solid #333; border-radius:4px; background:#1e1e1e; color:#fff; }
+    label { display:flex; gap:.55rem; align-items:flex-start; font-size:.9rem; }
+    label input { width:auto; margin-top:.15rem; }
+    button { border:0; border-radius:4px; padding:.8rem; background:var(--green); color:#fff; font-weight:800; cursor:pointer; }
+    .feedback { min-height:1.2rem; color:#4ade80; }
+    .oculto { display:none; }
+    @media(max-width:700px) { .painel { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" aria-label="Voltar para a loja"><img src="assets/logo-rhino.jpg" alt="RHINO"></a>
+    <a href="index.html">Voltar à loja</a>
+  </header>
+  <main>
+    <h1>Minha conta</h1>
+    <p id="boas-vindas">Crie sua conta para receber promoções apenas nos canais que você autorizar.</p>
+    <div class="painel" id="acesso">
+      <form id="cadastro">
+        <h2>Criar conta</h2>
+        <input name="nome" placeholder="Nome completo" required minlength="2" maxlength="120">
+        <input name="email" type="email" placeholder="E-mail" required>
+        <input name="senha" type="password" placeholder="Senha com 12 caracteres ou mais" required minlength="12">
+        <input name="whatsapp" placeholder="WhatsApp: +55 11 99999-9999">
+        <label><input name="aceita_email" type="checkbox"> Quero receber promoções por e-mail.</label>
+        <label><input name="aceita_whatsapp" type="checkbox"> Quero receber promoções pelo WhatsApp.</label>
+        <button>Criar conta</button>
+      </form>
+      <form id="login">
+        <h2>Entrar</h2>
+        <input name="email" type="email" placeholder="E-mail" required>
+        <input name="senha" type="password" placeholder="Senha" required>
+        <button>Entrar</button>
+      </form>
+    </div>
+    <form id="preferencias" class="oculto">
+      <h2>Preferências de promoções</h2>
+      <input name="whatsapp" placeholder="WhatsApp: +55 11 99999-9999">
+      <label><input name="aceita_email" type="checkbox"> Receber promoções por e-mail</label>
+      <label><input name="aceita_whatsapp" type="checkbox"> Receber promoções pelo WhatsApp</label>
+      <button>Salvar preferências</button>
+      <button type="button" id="sair" style="background:#333">Sair</button>
+    </form>
+    <p class="feedback" id="feedback"></p>
+  </main>
+  <script>
+    let csrf = '';
+    const feedback = document.getElementById('feedback');
+    const preferencias = document.getElementById('preferencias');
+    const acesso = document.getElementById('acesso');
+
+    async function api(acao, dados = null) {
+      const response = await fetch(`api.php?acao=${acao}`, {
+        method: dados ? 'POST' : 'GET',
+        headers: dados ? {'Content-Type':'application/json','X-CSRF-Token':csrf} : {},
+        body: dados ? JSON.stringify(dados) : null
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.erro || 'Não foi possível concluir a operação.');
+      if (data.csrf_token) csrf = data.csrf_token;
+      return data;
+    }
+
+    function mostrarUsuario(usuario) {
+      if (!usuario) {
+        acesso.classList.remove('oculto');
+        preferencias.classList.add('oculto');
+        document.getElementById('boas-vindas').textContent = 'Crie sua conta para receber promoções apenas nos canais que você autorizar.';
+        return;
+      }
+      if (usuario.papel === 'ADMIN') {
+        location.href = 'admin.html';
+        return;
+      }
+      acesso.classList.add('oculto');
+      preferencias.classList.remove('oculto');
+      document.getElementById('boas-vindas').textContent = `Olá, ${usuario.nome}.`;
+      preferencias.whatsapp.value = usuario.whatsapp || '';
+      preferencias.aceita_email.checked = usuario.aceita_email;
+      preferencias.aceita_whatsapp.checked = usuario.aceita_whatsapp;
+    }
+
+    async function iniciar() {
+      try { const data = await api('conta_estado'); csrf = data.csrf_token; mostrarUsuario(data.usuario); }
+      catch (error) { feedback.textContent = error.message; }
+    }
+
+    document.getElementById('cadastro').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const dados = Object.fromEntries(form);
+      dados.aceita_email = form.has('aceita_email');
+      dados.aceita_whatsapp = form.has('aceita_whatsapp');
+      try { const data = await api('conta_cadastrar', dados); feedback.textContent = data.mensagem; mostrarUsuario(data.usuario); }
+      catch (error) { feedback.textContent = error.message; }
+    });
+
+    document.getElementById('login').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      try { const data = await api('conta_login', Object.fromEntries(form)); feedback.textContent = data.mensagem; mostrarUsuario(data.usuario); }
+      catch (error) { feedback.textContent = error.message; }
+    });
+
+    preferencias.addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = new FormData(preferencias);
+      const dados = Object.fromEntries(form);
+      dados.aceita_email = form.has('aceita_email');
+      dados.aceita_whatsapp = form.has('aceita_whatsapp');
+      try { const data = await api('conta_preferencias', dados); feedback.textContent = data.mensagem; mostrarUsuario(data.usuario); }
+      catch (error) { feedback.textContent = error.message; }
+    });
+
+    document.getElementById('sair').addEventListener('click', async () => {
+      try { const data = await api('conta_sair', {}); feedback.textContent = 'Você saiu da conta.'; mostrarUsuario(null); }
+      catch (error) { feedback.textContent = error.message; }
+    });
+
+    iniciar();
+  </script>
+</body>
+</html>

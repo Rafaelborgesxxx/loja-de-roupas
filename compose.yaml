@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Configure DB_NAME no arquivo .env}
+      POSTGRES_USER: ${DB_USER:?Configure DB_USER no arquivo .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD no arquivo .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - rhino_pgdata:/var/lib/postgresql
+      - ./rhino_banco_dados.sql:/docker-entrypoint-initdb.d/01-rhino.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:?Configure DB_NAME no arquivo .env}
+      DB_USER: ${DB_USER:?Configure DB_USER no arquivo .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD no arquivo .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      PROMO_ADMIN_USERNAME: ${PROMO_ADMIN_USERNAME:-admin}
+      PROMO_ADMIN_PASSWORD: ${PROMO_ADMIN_PASSWORD:-}
+      ML_ACCESS_TOKEN: ${ML_ACCESS_TOKEN:-}
+      SHOPEE_PARTNER_ID: ${SHOPEE_PARTNER_ID:-}
+      SHOPEE_PARTNER_KEY: ${SHOPEE_PARTNER_KEY:-}
+      SHOPEE_SHOP_ID: ${SHOPEE_SHOP_ID:-}
+      SHOPEE_ACCESS_TOKEN: ${SHOPEE_ACCESS_TOKEN:-}
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  rhino_pgdata:
